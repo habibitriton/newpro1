@@ -1,0 +1,39 @@
+
+name: Docker CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docker-build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t my-devops-site:1.0 .
+
+      - name: Start test container
+        run: docker run -d --name ci-test -p 8081:80 my-devops-site:1.0
+
+      - name: Test website response
+        run: |
+          for i in {1..10}; do
+            if curl --fail --silent http://localhost:8081; then
+              echo "Website test passed!"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs ci-test
+          echo "Website test failed!"
+          exit 1
+
+      - name: Clean up test container
+        if: always()
+        run: docker rm -f ci-test || true
