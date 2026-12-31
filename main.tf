@@ -1,19 +1,15 @@
 
-terraform {
-  required_version = ">= 1.0"
+resource "docker_image" "nginx" {
+  name         = "nginx:alpine"
+  keep_locally = true
 }
 
-variable "project_name" {
-  description = "mselfpro1"
-  type        = string
-  default     = "my-cloud-project"
-}
+resource "docker_container" "nginx" {
+  name  = "terraform-nginx"
+  image = docker_image.nginx.image_id
 
-output "project_name" {
-  description = "Displays the project name"
-  value       = var.project_name
-}
-
-output "learning_status" {
-  value = "Terraform is connected to my project"
+  ports {
+    internal = 80
+    external = var.container_port
+  }
 }
